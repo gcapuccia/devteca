@@ -10,6 +10,7 @@ Tu biblioteca de desarrollo: un panel que corre en tu compu y junta en un solo l
 - Leer en qué trabajaste, dónde quedó cada proyecto y qué sigue.
 - Volver al último chat de un proyecto con un botón, si usás la app de escritorio de Claude.
 - Que los proyectos, skills y plugins nuevos aparezcan solos, sin gastar tokens.
+- Reconocer cada proyecto por una foto: si tiene la web publicada, el panel la saca solo, una única vez. También podés subir o pegar la tuya.
 - Buscar entre tus skills y plugins, y copiar el comando para usarlos.
 - Marcar favoritos, poner un estado y dejar notas.
 
@@ -60,6 +61,7 @@ La forma automática gasta tokens de tu plan. Usa el modelo más económico, sol
 
 - El panel solo escucha en tu compu (`127.0.0.1`). Nadie más recibe tus datos, tampoco quien hizo Devteca.
 - Tus notas, resúmenes y configuración están en `~/.devteca`, separados del programa.
+- Para las fotos, el panel le pregunta a GitHub cuál es la web de cada proyecto y la abre con Chrome, Edge o Brave, sin tus sesiones. Las fotos quedan en `~/.devteca/fotos` y no gastan tokens.
 - Para escribir los resúmenes, a pedido o en automático, el final de tus chats pasa por Claude con tu propia cuenta. En automático, Claude corre sin herramientas: no puede tocar archivos ni ejecutar nada.
 
 ## Actualizar o desinstalar

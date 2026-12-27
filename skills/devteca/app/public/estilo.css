@@ -125,3 +125,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:6
 .auto{display:flex;gap:14px;align-items:flex-start;flex:1 1 100%;margin-bottom:12px}.auto p{font-size:14px}
 .llave{flex:none;width:46px;height:26px;margin-top:2px;padding:3px;border:0;border-radius:13px;background:var(--suave);transition:background .18s}.llave span{display:block;width:20px;height:20px;border-radius:50%;background:var(--hoja);transition:transform .18s cubic-bezier(.2,0,0,1)}.llave[aria-checked=true]{background:#2f8f5b}.llave[aria-checked=true] span{transform:translateX(20px)}
 @media (prefers-reduced-motion:reduce){.llave,.llave span{transition:none}}
+.foto{margin:16px 0 8px}.foto img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--fondo);border:1px solid var(--linea);border-radius:10px}.foto figcaption{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.foto-nada{margin:16px 0;padding:16px;border:1px dashed var(--linea);border-radius:10px}.foto-nada p{margin:0 0 12px;color:var(--suave);font-size:14px}
+.foto-op{display:flex;flex-wrap:wrap;gap:8px}details .foto-op{margin-top:12px}.foto-op label{cursor:pointer}.foto-op label:focus-within{outline:2px solid var(--foco);outline-offset:2px}.foto-op form{display:flex;gap:8px;flex:1 1 280px}.foto-op form input{flex:1;min-width:0}
+dialog:has(.foto) .lamina{aspect-ratio:auto;height:104px}

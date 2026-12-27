@@ -6,6 +6,7 @@ import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as auto from './auto.mjs';
+import * as foto from './foto.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777;
@@ -224,6 +225,14 @@ async function scanProjects(cat, plugins) {
 }
 
 const chatsDe = new Map();
+// Las fotos se buscan en otro proceso, de a un proyecto por vez.
+let buscandoFotos = false;
+function buscarFotos(lista) {
+  if (buscandoFotos || !lista.length) return;
+  buscandoFotos = true;
+  const h = spawn(process.execPath, [path.join(HERE, 'foto.mjs')], { cwd: HOME, stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true }), fin = () => { buscandoFotos = false; };
+  h.on('error', fin); h.on('close', fin); h.stdin.on('error', () => {}); h.stdin.end(JSON.stringify(lista));
+}
 const rutas = new Map(); // solo se puede abrir lo que apareció en el último relevamiento
 async function scan() {
   const base = json(path.join(HERE, 'catalogo.json')), fc = path.join(MIO, 'config.json'), mio = exists(fc) ? json(fc, null) : {};
@@ -235,8 +244,11 @@ async function scan() {
   rutas.clear(); chatsDe.clear();
   for (const p of proyectos) chatsDe.set(p.id, new Set(p.chats.map(c => c.id)));
   for (const x of [...plugins, ...skills, ...proyectos]) rutas.set(x.id, x.ruta);
+  const fotos = foto.leerFotos(), datos = json(DATOS), web = p => datos[p.id]?.web || (cat.proyectos[p.ruta] || cat.proyectos[p.carpeta])?.web || '';
+  buscarFotos(proyectos.filter(p => !p.vacia && foto.falta(fotos[p.id], p.actividad)).sort((a, b) => b.actividad - a.actividad).map(p => ({ id: p.id, ruta: p.ruta, web: web(p), actividad: p.actividad })));
+  for (const p of proyectos) { const f = fotos[p.id]; p.web = web(p); p.foto = f?.archivo ? { v: f.cuando, de: f.de } : null; p.fotoError = f?.error || ''; }
   return {
-    hecho: Date.now(), proyectos, skills, grupos: cat.grupos, appClaude: APP_CLAUDE(), auto: auto.leer(),
+    buscandoFotos, hecho: Date.now(), proyectos, skills, grupos: cat.grupos, appClaude: APP_CLAUDE(), auto: auto.leer(),
     plugins: plugins.map(p => ({ ...p, skills: p.skills.map(s => s.name) })),
     familias: cat.familias.map(({ skills: _, ...f }) => f), conectores: cat.conectores,
     mcp: Object.keys(json(path.join(HOME, '.claude.json')).mcpServers || {}), datos: json(DATOS),
@@ -265,13 +277,19 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET') {
       if (url.pathname === '/api/hola') return send(res, 200, { app: 'devteca' });
+      if (url.pathname === '/foto') {
+        const a = foto.leerFotos()[url.searchParams.get('id')]?.archivo, tipo = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }[path.extname(a || '')];
+        const f = a && path.join(foto.CARPETA, path.basename(a));
+        if (!tipo || !exists(f)) return send(res, 404, { error: 'Sin foto' });
+        res.writeHead(200, { 'content-type': tipo, 'cache-control': 'private, max-age=31536000', 'x-content-type-options': 'nosniff' }); return res.end(fs.readFileSync(f));
+      }
       if (url.pathname === '/api/todo') return send(res, 200, await scan());
       const f = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
       if (!/^[\w-]+\.(html|js|css)$/.test(f) || !exists(path.join(HERE, 'public', f))) return send(res, 404, { error: 'No existe' });
       return send(res, 200, fs.readFileSync(path.join(HERE, 'public', f)), TYPES[path.extname(f)]);
     }
     if (req.method !== 'POST' || !HOSTS.has((req.headers.origin || '').replace('http://', '')) || !(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 403, { error: 'Pedido no permitido' });
-    let raw = ''; for await (const c of req) { raw += c; if (raw.length > 20000) return send(res, 413, { error: 'Demasiado largo' }); }
+    let raw = ''; for await (const c of req) { raw += c; if (raw.length > (url.pathname === '/api/foto' ? 12e6 : 20000)) return send(res, 413, { error: 'Demasiado largo' }); }
     if (url.pathname === '/api/apagar') { send(res, 200, { ok: true }); return setTimeout(() => process.exit(0), 200); }
     if (url.pathname === '/api/auto') {
       const e = auto.cambiar(JSON.parse(raw).activo === true); send(res, 200, e); return revisar();
@@ -292,6 +310,18 @@ http.createServer(async (req, res) => {
         : MAC ? ['/Applications', path.join(HOME, 'Applications')].map(d => path.join(d, 'Visual Studio Code.app')).find(exists) : (process.env.PATH || '').split(':').map(d => path.join(d, 'code')).find(exists);
       if (!code) return send(res, 404, { error: 'No encontré VS Code en esta compu.' });
       if (MAC) lanzar('open', ['-a', code, ruta]); else lanzar(code, [ruta], env);
+      return send(res, 200, { ok: true });
+    }
+    if (url.pathname === '/api/foto') {
+      if (!b.id.startsWith('proyecto:')) return send(res, 400, { error: 'Solo los proyectos tienen foto.' });
+      if (b.quitar) foto.anotar(b.id, { archivo: '', quitada: true, repetir: false, error: '' });
+      else if (b.imagen) try { foto.subir(b.id, b.imagen); } catch (e) { return send(res, 400, { error: e.message }); }
+      else {
+        const w = String(b.web || '').trim().slice(0, 500), all = json(DATOS, null) ?? (exists(DATOS) ? null : {});
+        if (!all) return send(res, 500, { error: 'datos.json está dañado; no lo piso.' });
+        if (w) { all[b.id] = { ...all[b.id], web: w }; fs.mkdirSync(MIO, { recursive: true }); fs.writeFileSync(DATOS + '.tmp', JSON.stringify(all, null, 2)); fs.renameSync(DATOS + '.tmp', DATOS); }
+        foto.anotar(b.id, { repetir: true, quitada: false, error: '' });
+      }
       return send(res, 200, { ok: true });
     }
     if (url.pathname === '/api/datos') {

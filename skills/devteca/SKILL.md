@@ -59,12 +59,13 @@ Todo es opcional y va en `~/.devteca/config.json`. Si el archivo existe, conserv
   "mudados": { "/carpeta/vieja": "/carpeta/actual" },
   "grupos": [["Clientes", "sol"]],
   "proyectos": {
-    "nombre-de-la-carpeta": { "nombre": "Mi tienda", "grupo": "Clientes", "dibujo": "tienda", "que": "Qué hace, en una frase." }
+    "nombre-de-la-carpeta": { "nombre": "Mi tienda", "grupo": "Clientes", "dibujo": "tienda", "que": "Qué hace, en una frase.", "web": "https://mi-tienda.com" }
   }
 }
 ```
 
 - Sin `carpetas`, el panel busca en los lugares habituales. Los proyectos usados con Claude Code aparecen siempre.
+- `web` es opcional: la página de la que se saca la foto del proyecto. Sin ella, el panel prueba con `homepage` de package.json, la web del repo en GitHub, el README, una imagen del repo (captura, portada, screenshot) y un index.html suelto. Se busca una sola vez; se cambia desde la ficha.
 - `mudados` enlaza los chats de un proyecto que se movió o cambió de nombre con su carpeta actual.
 - Colores: `sol`, `celeste`, `tomate`, `pasto`, `rosa`, `gris`.
 - Dibujos: `llavero`, `credencial`, `celular`, `paleta`, `camara`, `claqueta`, `casco`, `factura`, `camion`, `auto`, `chancho`, `trofeo`, `maletin`, `nodos`, `calendario`, `tijera`, `play`, `pelota`, `joystick`, `rosco`, `torta`, `antena`, `fila`, `capas`, `avion`, `tienda`, `libro`, `caja`, `megafono`, `lapiz`, `globo`, `lupa`, `embudo`, `sobre`, `grafico`, `cubo`, `curva`, `engranaje`, `rayo`, `enchufe`.

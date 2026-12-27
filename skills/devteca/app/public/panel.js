@@ -144,6 +144,44 @@ async function reordenar() {
 }
 
 const lista = (t, xs) => xs.length ? `<details><summary>${esc(t)} (${xs.length})</summary><p>${xs.map(esc).join(', ')}</p></details>` : '';
+function fotoDe(p) {
+  const cambiar = `<div class="foto-op"><label class="boton">${p.foto ? 'Subir otra' : 'Subir una foto'}<input type="file" accept="image/*" data-subir hidden></label>
+    <form data-web><input type="text" inputmode="url" aria-label="Dirección de la web" placeholder="mi-web.com o localhost:3000" value="${esc(p.web)}"><button class="boton">Sacar foto</button></form>${p.foto ? '<button class="boton" data-quitar>Quitar</button>' : ''}</div>`;
+  if (p.foto) { const u = `/foto?id=${encodeURIComponent(p.id)}&v=${p.foto.v}`; return `<figure class="foto"><a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Foto de ${esc(p.nombre)}"></a><figcaption class="suave">${esc(p.foto.de)}</figcaption></figure><details><summary>Cambiar foto</summary>${cambiar}</details>`; }
+  return `<div class="foto-nada"><p>${T.buscandoFotos ? 'Buscando fotos de tus proyectos…' : esc(p.fotoError) || 'Todavía no hay foto. Si publicás la web, aparece sola. También podés pegar una imagen acá con Ctrl+V.'}</p>${cambiar}</div>`;
+}
+// Achica la imagen antes de guardarla.
+async function subirFoto(id, archivo) {
+  try {
+    const i = await createImageBitmap(archivo), k = Math.min(1, 1400 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+    c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+    if (await mandar('/api/foto', { id, imagen: c.toDataURL('image/jpeg', .85) })) await releer(id, 'Foto guardada');
+  } catch { decir('No pude leer esa imagen. Probá con JPG o PNG.'); }
+}
+async function releer(id, msg) {
+  try { const r = await fetch('/api/todo'); if (!r.ok) return; T = await r.json(); pintar(); } catch { return; }
+  const f = $('#ficha'); if (f.open && f.dataset.id === id) { const p = T.proyectos.find(x => x.id === id); if (p) $('#foto').innerHTML = fotoDe(p); }
+  if (msg) decir(msg);
+}
+// Espera a que termine la captura y muestra el resultado en la ficha abierta.
+async function esperarFoto(id) {
+  for (let i = 0; i < 40; i++) {
+    await releer(id); if (!T.buscandoFotos) break;
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  const p = T.proyectos.find(x => x.id === id); decir(p?.fotoError || (p?.foto ? 'Foto lista' : 'No encontré nada para la foto'));
+}
+document.addEventListener('submit', async e => {
+  if (!e.target.matches('[data-web]')) return;
+  e.preventDefault(); const id = $('#ficha').dataset.id, web = e.target.querySelector('input').value.trim();
+  if (!web) return decir('Escribí la dirección de la web.');
+  if (await mandar('/api/foto', { id, web })) { decir('Sacando la foto. Tarda unos segundos.'); esperarFoto(id); }
+});
+document.addEventListener('paste', e => {
+  const f = $('#ficha'), i = [...e.clipboardData?.files || []].find(x => x.type.startsWith('image/'));
+  if (i && f.open && f.dataset.id.startsWith('proyecto:')) { e.preventDefault(); subirFoto(f.dataset.id, i); }
+});
 function resumen(p) {
   const r = p.resumen, c = p.chats[0], nuevo = c && (!r || c.ultima > r.hasta) && (c.nota || c.espera);
   let h = '';
@@ -161,7 +199,7 @@ function abrir(id) {
   const nota = `<label class="campo">Tus notas<textarea data-nota placeholder="Qué falta, ideas, links…">${esc(d.nota)}</textarea></label>`;
   let h;
   if (p) {
-    h = cab(colorG(p.grupo), p.dibujo) + `<p>${esc(p.que)}</p>
+    h = cab(colorG(p.grupo), p.dibujo) + `<p>${esc(p.que)}</p><div id="foto">${fotoDe(p)}</div>
     <div class="acciones">${T.appClaude ? `<button class="boton fuerte" data-chat="${esc(p.chats[0]?.id || '')}">${p.chats.length ? 'Seguir en Claude' : 'Empezar chat en Claude'}</button>` : `<button class="boton fuerte" data-copiar="${esc(`cd "${p.ruta}"\nclaude${p.claude ? ' --continue' : ''}`)}">Copiar comando de Claude</button>`}<button class="boton" data-abrir="vscode">Abrir en VS Code</button><button class="boton" data-abrir="carpeta">Abrir carpeta</button><button class="boton" data-fav aria-pressed="${!!d.favorito}">${d.favorito ? 'Quitar favorito' : 'Marcar favorito'}</button></div>
     <label class="campo">Estado<select data-estado>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${k === (d.estado || '') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <dl><dt>Carpeta</dt><dd>${esc(p.ruta)}</dd>${p.tech.length ? `<dt>Hecho con</dt><dd>${esc(p.tech.join(', '))}</dd>` : ''}
@@ -191,6 +229,7 @@ async function guardar(id, cambio, msg) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (e.target === $('#ficha')) return cerrarFicha(); if (!b) return;
   const id = $('#ficha').dataset.id, q = b.dataset;
+  if ('quitar' in q) { if (await mandar('/api/foto', { id, quitar: true })) await releer(id, 'Foto quitada'); return; }
   if (b.id === 'auto') return cambiarAuto(b.getAttribute('aria-checked') !== 'true');
   if (q.auto) return cambiarAuto(q.auto === 'si');
   if (b.id === 'apagar') { if (await mandar('/api/apagar', {})) { document.querySelectorAll('main section, main footer, #pregunta').forEach(x => { x.hidden = true; }); $('#aviso').hidden = false; $('#aviso').textContent = 'Panel apagado. Ya podés cerrar esta pestaña. Para volver, usá el acceso directo «Devteca».'; } return; }
@@ -208,7 +247,8 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const id = $('#ficha').dataset.id;
-  if (e.target.matches('[data-estado]')) guardar(id, { estado: e.target.value }, 'Estado guardado');
+  if (e.target.matches('[data-subir]')) { if (e.target.files[0]) subirFoto(id, e.target.files[0]); }
+  else if (e.target.matches('[data-estado]')) guardar(id, { estado: e.target.value }, 'Estado guardado');
   else if (e.target.matches('#filtro,#orden')) reordenar();
 });
 // Las notas se guardan solas al dejar de escribir y también al cerrar la ficha.
@@ -233,13 +273,15 @@ function novedades(antes) {
   return partes.join('. ');
 }
 // Con el panel abierto se fija solo: al volver a la pestaña y cada 5 minutos. Leer las carpetas no gasta tokens.
+let otra;
+const siBusca = () => { clearTimeout(otra); if (T?.buscandoFotos) otra = setTimeout(() => { if ($('#ficha').open) return siBusca(); leido = 0; mirarSolo(); }, 12e3); };
 async function mirarSolo() {
   if (!T || document.hidden || $('#ficha').open || Date.now() - leido < 3e4) return;
   leido = Date.now();
   try {
     const r = await fetch('/api/todo'); if (!r.ok) return;
     const j = await r.json(); if ($('#ficha').open) { leido = 0; return; }
-    const antes = T, igual = x => JSON.stringify({ ...x, hecho: 0 }); T = j;
+    const antes = T, igual = x => JSON.stringify({ ...x, hecho: 0 }); T = j; siBusca();
     if (igual(antes) === igual(j)) return;
     ['proyectos', 'skills', 'plugins'].forEach(k => { $('#n-' + k).textContent = T[k].length; });
     pintar(); const n = novedades(antes); if (n) decir(n);
@@ -253,7 +295,7 @@ async function cargar() {
     const r = await fetch('/api/todo'), j = await r.json(); if (!r.ok) throw Error(j.error);
     const antes = T; T = j; a.hidden = true; ['proyectos', 'skills', 'plugins'].forEach(k => { $('#' + k).hidden = false; $('#n-' + k).textContent = T[k].length; });
     if (!familia && !antes) familia = 'video';
-    leido = Date.now(); pintar(); if (antes) decir(novedades(antes) || 'Panel actualizado');
+    leido = Date.now(); pintar(); siBusca(); if (antes) decir(novedades(antes) || 'Panel actualizado');
   } catch (e) { a.hidden = false; a.textContent = 'No pude leer tus carpetas: ' + (e instanceof TypeError ? 'el panel está cerrado. Abrilo con el acceso directo «Devteca».' : e.message); }
   b.disabled = false; b.textContent = 'Actualizar';
 }
