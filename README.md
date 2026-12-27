@@ -9,6 +9,7 @@ Tu biblioteca de desarrollo: un panel que corre en tu compu y junta en un solo l
 - Ver todos tus proyectos, cuándo los tocaste por última vez y cuáles tienen cambios sin commit.
 - Leer en qué trabajaste, dónde quedó cada proyecto y qué sigue.
 - Volver al último chat de un proyecto con un botón, si usás la app de escritorio de Claude.
+- Que los proyectos, skills y plugins nuevos aparezcan solos, sin gastar tokens.
 - Buscar entre tus skills y plugins, y copiar el comando para usarlos.
 - Marcar favoritos, poner un estado y dejar notas.
 

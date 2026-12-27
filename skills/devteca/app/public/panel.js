@@ -223,13 +223,37 @@ $('#ficha').addEventListener('close', guardarNota);
 $('#ficha').addEventListener('cancel', e => { e.preventDefault(); cerrarFicha(); });
 $('#buscar').addEventListener('input', e => { busca = limpio(e.target.value.trim()); if (T) pintar(); });
 
+// Dice qué apareció desde la lectura anterior.
+let leido = 0;
+function novedades(antes) {
+  const partes = [['proyectos', 'Proyecto nuevo', 'proyectos nuevos'], ['skills', 'Skill nueva', 'skills nuevas'], ['plugins', 'Plugin nuevo', 'plugins nuevos']].map(([k, uno, varios]) => {
+    const ya = new Set(antes[k].map(x => x.id)), n = T[k].filter(x => !ya.has(x.id));
+    return n.length === 1 ? `${uno}: ${n[0].nombre}` : n.length ? `${n.length} ${varios}` : '';
+  }).filter(Boolean);
+  return partes.join('. ');
+}
+// Con el panel abierto se fija solo: al volver a la pestaña y cada 5 minutos. Leer las carpetas no gasta tokens.
+async function mirarSolo() {
+  if (!T || document.hidden || $('#ficha').open || Date.now() - leido < 3e4) return;
+  leido = Date.now();
+  try {
+    const r = await fetch('/api/todo'); if (!r.ok) return;
+    const j = await r.json(); if ($('#ficha').open) { leido = 0; return; }
+    const antes = T, igual = x => JSON.stringify({ ...x, hecho: 0 }); T = j;
+    if (igual(antes) === igual(j)) return;
+    ['proyectos', 'skills', 'plugins'].forEach(k => { $('#n-' + k).textContent = T[k].length; });
+    pintar(); const n = novedades(antes); if (n) decir(n);
+  } catch {}
+}
+document.addEventListener('visibilitychange', mirarSolo); addEventListener('focus', mirarSolo); setInterval(mirarSolo, 5 * 6e4);
+
 async function cargar() {
   const b = $('#actualizar'), a = $('#aviso'); b.disabled = true; b.textContent = 'Actualizando…';
   try {
     const r = await fetch('/api/todo'), j = await r.json(); if (!r.ok) throw Error(j.error);
     const antes = T; T = j; a.hidden = true; ['proyectos', 'skills', 'plugins'].forEach(k => { $('#' + k).hidden = false; $('#n-' + k).textContent = T[k].length; });
     if (!familia && !antes) familia = 'video';
-    pintar(); if (antes) decir('Panel actualizado');
+    leido = Date.now(); pintar(); if (antes) decir(novedades(antes) || 'Panel actualizado');
   } catch (e) { a.hidden = false; a.textContent = 'No pude leer tus carpetas: ' + (e instanceof TypeError ? 'el panel está cerrado. Abrilo con el acceso directo «Devteca».' : e.message); }
   b.disabled = false; b.textContent = 'Actualizar';
 }
