@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi álbum de proyectos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="movimiento.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="#inicio">Mi álbum</a>
+  <nav aria-label="Secciones"><a href="#proyectos">Proyectos <b id="n-proyectos"></b></a><a href="#skills">Skills <b id="n-skills"></b></a><a href="#plugins">Plugins <b id="n-plugins"></b></a></nav>
+  <input id="buscar" type="search" placeholder="Buscar en todo" aria-label="Buscar en proyectos, skills y plugins">
+  <button id="actualizar" class="boton">Actualizar</button>
+</header>
+<main id="inicio">
+  <p id="aviso" role="status">Mirando tus carpetas…</p>
+  <section id="portada" class="portada" hidden></section>
+  <section id="proyectos" hidden>
+    <div class="titulo"><h2>Proyectos</h2>
+      <div class="controles">
+        <label>Mostrar <select id="filtro"><option value="">Todos</option><option value="fav">Favoritos</option><option value="mes">Con actividad en 30 días</option><option value="quietos">Quietos hace 4 meses o más</option><option value="cambios">Con cambios sin commit</option><option value="en-marcha">En marcha</option><option value="pausado">Pausados</option><option value="terminado">Terminados</option><option value="idea">Ideas</option></select></label>
+        <label>Orden <select id="orden"><option value="grupo">Por grupo</option><option value="fecha">Por última actividad</option></select></label>
+      </div></div>
+    <div id="lista-proyectos"></div>
+  </section>
+  <section id="skills" hidden>
+    <div class="titulo"><h2>Skills</h2><p>Elegí un sobre para ver lo que trae. Al tocar una skill ves cómo usarla.</p></div>
+    <div id="lista-skills"></div>
+  </section>
+  <section id="plugins" hidden>
+    <div class="titulo"><h2>Plugins y conexiones</h2></div>
+    <div id="lista-plugins"></div>
+  </section>
+  <footer><p class="suave">El panel queda encendido en segundo plano para abrir más rápido.</p><button id="apagar" class="boton">Apagar panel</button></footer>
+</main>
+<dialog id="ficha" aria-labelledby="ficha-nombre"></dialog>
+<div id="mensaje" role="status" aria-live="polite"></div>
+<script type="module" src="panel.js"></script>
+</body>
+</html>

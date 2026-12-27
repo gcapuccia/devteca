@@ -1,0 +1,393 @@
+{
+  "_ayuda": "Textos y grupos generales del programa. Para cambiar algo solo en tu panel usá ~/.mi-album/config.json: tiene prioridad y no se pisa al actualizar.",
+  "grupos": [
+    [
+      "Webs y sistemas",
+      "celeste"
+    ],
+    [
+      "Apps",
+      "sol"
+    ],
+    [
+      "Contenido y video",
+      "tomate"
+    ],
+    [
+      "Juegos",
+      "pasto"
+    ],
+    [
+      "Automatización",
+      "rosa"
+    ],
+    [
+      "Otros",
+      "gris"
+    ]
+  ],
+  "familias": [
+    {
+      "id": "publicidad",
+      "nombre": "Publicidad y lanzamientos",
+      "dibujo": "megafono",
+      "color": "tomate",
+      "skills": [
+        "ads",
+        "ad-creative",
+        "launch",
+        "influencer-marketing",
+        "co-marketing",
+        "events",
+        "public-relations",
+        "referrals",
+        "community-marketing",
+        "sms"
+      ]
+    },
+    {
+      "id": "escritura",
+      "nombre": "Textos y contenido",
+      "dibujo": "lapiz",
+      "color": "sol",
+      "skills": [
+        "copywriting",
+        "copy-editing",
+        "humanizalo",
+        "content-strategy",
+        "social",
+        "emails",
+        "lead-magnets"
+      ]
+    },
+    {
+      "id": "linkedin",
+      "nombre": "LinkedIn",
+      "dibujo": "globo",
+      "color": "celeste",
+      "skills": [
+        "linkedin-*"
+      ]
+    },
+    {
+      "id": "seo",
+      "nombre": "SEO y presencia web",
+      "dibujo": "lupa",
+      "color": "pasto",
+      "skills": [
+        "seo-audit",
+        "ai-seo",
+        "programmatic-seo",
+        "schema",
+        "link-building",
+        "aso",
+        "site-architecture",
+        "directory-submissions",
+        "competitors",
+        "free-tools"
+      ]
+    },
+    {
+      "id": "conversion",
+      "nombre": "Conversión y clientes",
+      "dibujo": "embudo",
+      "color": "rosa",
+      "skills": [
+        "cro",
+        "signup",
+        "onboarding",
+        "paywalls",
+        "popups",
+        "churn-prevention",
+        "offers",
+        "pricing"
+      ]
+    },
+    {
+      "id": "ventas",
+      "nombre": "Ventas",
+      "dibujo": "sobre",
+      "color": "tomate",
+      "skills": [
+        "cold-email",
+        "prospecting",
+        "sales-enablement",
+        "revops"
+      ]
+    },
+    {
+      "id": "estrategia",
+      "nombre": "Estrategia y medición",
+      "dibujo": "grafico",
+      "color": "celeste",
+      "skills": [
+        "marketing-*",
+        "product-marketing",
+        "customer-research",
+        "competitor-profiling",
+        "reverse-engineer-marketing",
+        "analytics",
+        "attribution",
+        "conversion-tracking",
+        "ab-testing",
+        "dataviz"
+      ]
+    },
+    {
+      "id": "video",
+      "nombre": "Video",
+      "dibujo": "claqueta",
+      "color": "sol",
+      "skills": [
+        "hyperframes*",
+        "becario-reels",
+        "agent-wrapped",
+        "media-use",
+        "reverse-any-video",
+        "slideshow",
+        "style-sampling",
+        "remotion-to-hyperframes",
+        "video",
+        "figma",
+        "clip",
+        "find"
+      ]
+    },
+    {
+      "id": "remotion",
+      "nombre": "Remotion",
+      "dibujo": "play",
+      "color": "rosa",
+      "skills": [
+        "remotion-*"
+      ]
+    },
+    {
+      "id": "tresd",
+      "nombre": "3D con Three.js",
+      "dibujo": "cubo",
+      "color": "celeste",
+      "skills": [
+        "threejs-*"
+      ]
+    },
+    {
+      "id": "animacion",
+      "nombre": "Animación web",
+      "dibujo": "curva",
+      "color": "pasto",
+      "skills": [
+        "gsap-*",
+        "motion-design"
+      ]
+    },
+    {
+      "id": "diseno",
+      "nombre": "Diseño",
+      "dibujo": "paleta",
+      "color": "tomate",
+      "skills": [
+        "impeccable",
+        "image",
+        "accessibility-review",
+        "design-*",
+        "research-synthesis",
+        "user-research",
+        "ux-copy"
+      ]
+    },
+    {
+      "id": "documentos",
+      "nombre": "Documentos e investigación",
+      "dibujo": "factura",
+      "color": "sol",
+      "skills": [
+        "docx",
+        "docs",
+        "pdf",
+        "pptx",
+        "xlsx",
+        "deep-research",
+        "morning"
+      ]
+    },
+    {
+      "id": "herramientas",
+      "nombre": "Herramientas de Claude",
+      "dibujo": "engranaje",
+      "color": "pasto",
+      "skills": [
+        "*"
+      ]
+    }
+  ],
+  "skills": {
+    "ab-testing": "Planear pruebas A/B y saber si el resultado es real",
+    "ad-creative": "Crear y evaluar anuncios: títulos, ganchos y ángulos",
+    "ads": "Campañas pagas en Google, Meta y LinkedIn",
+    "agent-wrapped": "Video tipo Wrapped con tu historial de agentes",
+    "ai-seo": "Que ChatGPT, Perplexity y Google IA te citen",
+    "analytics": "Armar o revisar la medición de tu web",
+    "aso": "Mejorar tu ficha en App Store y Google Play",
+    "attribution": "Saber qué canal trae las ventas de verdad",
+    "becario-reels": "Reels y TikToks animados con código, voz y subtítulos",
+    "churn-prevention": "Reducir las bajas de clientes",
+    "co-marketing": "Buscar socios y hacer campañas conjuntas",
+    "codebase-memory": "Consultar el mapa de un código sin leer todo",
+    "cold-email": "Mails en frío para vender a empresas",
+    "community-marketing": "Crear y hacer crecer una comunidad",
+    "competitor-profiling": "Investigar competidores y armar sus fichas",
+    "competitors": "Páginas de comparación: tu producto contra otro",
+    "content-strategy": "Decidir qué contenido hacer y en qué orden",
+    "conversion-tracking": "Medir conversiones en Google, Meta, GA4 y LinkedIn",
+    "copy-editing": "Corregir y ajustar textos que ya tenés",
+    "copywriting": "Escribir textos de landing, precios y funciones",
+    "cro": "Lograr que más visitas conviertan",
+    "customer-research": "Entender a tus clientes con entrevistas y reseñas",
+    "directory-submissions": "Publicar tu producto en directorios",
+    "emails": "Secuencias de mails automáticos",
+    "events": "Organizar eventos o participar en ellos",
+    "figma": "Llevar diseños de Figma a un video",
+    "free-tools": "Crear herramientas gratis que atraigan gente",
+    "gsap-core": "Animaciones GSAP: lo básico",
+    "gsap-frameworks": "GSAP en Vue, Svelte y otros",
+    "gsap-performance": "Animaciones GSAP que no se traben",
+    "gsap-plugins": "Plugins de GSAP: Flip, Draggable y más",
+    "gsap-react": "GSAP dentro de React",
+    "gsap-scrolltrigger": "Animaciones atadas al scroll",
+    "gsap-timeline": "Encadenar animaciones en una línea de tiempo",
+    "gsap-utils": "Funciones de ayuda de GSAP",
+    "humanizalo": "Sacarle el tono de IA a un texto",
+    "hyperframes": "Hacer y editar videos con HTML",
+    "hyperframes-cli": "Comandos para previsualizar y exportar",
+    "hyperframes-docs": "Buscar en la documentación de HyperFrames",
+    "hyperframes-registry": "Unos 450 bloques listos para tus videos",
+    "image": "Crear y optimizar imágenes de marketing",
+    "impeccable": "Diseñar, criticar y pulir interfaces",
+    "influencer-marketing": "Trabajar con creadores e influencers",
+    "launch": "Planear el lanzamiento de un producto",
+    "lead-magnets": "Qué regalar a cambio del mail",
+    "link-building": "Conseguir enlaces y menciones",
+    "marketing-council": "Varias miradas expertas sobre una decisión",
+    "marketing-ideas": "Ideas para hacer crecer tu producto",
+    "marketing-loops": "Tareas de marketing que se repiten solas",
+    "marketing-plan": "Plan de marketing completo",
+    "marketing-psychology": "Psicología aplicada a la venta",
+    "media-use": "Música, efectos, imágenes y voces para videos",
+    "motion-design": "Principios de animación con intención",
+    "offers": "Armar una oferta que venda",
+    "onboarding": "Que los usuarios nuevos arranquen bien",
+    "paywalls": "Pantallas para pasar al plan pago",
+    "popups": "Popups y banners que no molesten",
+    "pricing": "Definir precios y planes",
+    "product-marketing": "Documento base de tu producto y su público",
+    "programmatic-seo": "Muchas páginas SEO desde una plantilla",
+    "prospecting": "Buscar y filtrar posibles clientes",
+    "public-relations": "Prensa y medios",
+    "referrals": "Programas de referidos y afiliados",
+    "remotion-best-practices": "Punto de entrada a todo Remotion",
+    "remotion-captions": "Subtítulos",
+    "remotion-create": "Empezar un video nuevo",
+    "remotion-docs": "Buscar en la documentación",
+    "remotion-elements": "Elementos que compartió la comunidad",
+    "remotion-interactivity": "Que el video se edite desde el Studio",
+    "remotion-license": "Licencia de Remotion",
+    "remotion-maps": "Videos con mapas",
+    "remotion-markup": "Buenas prácticas para el código",
+    "remotion-multimedia": "Manejar audio y video con Mediabunny",
+    "remotion-render": "Exportar video, audio o imagen",
+    "remotion-saas": "Crear una app que genere videos",
+    "remotion-studio": "Previsualizar y editar",
+    "remotion-to-hyperframes": "Pasar un video de Remotion a HyperFrames",
+    "remotion-upgrade": "Actualizar Remotion",
+    "reverse-any-video": "Reconstruir un video para poder editarlo",
+    "reverse-engineer-marketing": "Ver cómo creció otra empresa y qué copiar",
+    "revops": "Ordenar el proceso entre marketing y ventas",
+    "sales-enablement": "Material para vender y responder objeciones",
+    "schema": "Datos estructurados para Google",
+    "seo-audit": "Revisar por qué no posicionás",
+    "signup": "Mejorar el registro",
+    "site-architecture": "Qué páginas necesita tu web y cómo ordenarlas",
+    "slideshow": "Presentaciones animadas en vivo",
+    "sms": "Campañas por SMS y WhatsApp",
+    "social": "Contenido orgánico para redes",
+    "style-sampling": "Repetir un estilo de video que funciona",
+    "threejs-animation": "Animar modelos y objetos",
+    "threejs-asset-pipeline": "Achicar modelos 3D",
+    "threejs-audio": "Sonido y música en 3D",
+    "threejs-exporters": "Exportar a GLB, STL y otros",
+    "threejs-fundamentals": "Por dónde empezar un proyecto 3D",
+    "threejs-geometry": "Crear formas y texto 3D",
+    "threejs-interaction": "Clics, cámara y arrastrar objetos",
+    "threejs-labels": "Etiquetas y HTML en la escena",
+    "threejs-lighting": "Luces y sombras",
+    "threejs-loaders": "Cargar modelos y texturas",
+    "threejs-materials": "Elegir materiales",
+    "threejs-performance": "Que tu escena vaya fluida",
+    "threejs-physics": "Física con Rapier",
+    "threejs-postprocessing": "Efectos sobre la imagen final",
+    "threejs-react-three-fiber": "Three.js dentro de React",
+    "threejs-shaders": "Shaders a medida",
+    "threejs-textures": "Texturas",
+    "threejs-webxr": "Realidad virtual y aumentada",
+    "video": "Elegir cómo hacer un video con IA o código",
+    "built-in-browser": "Usar el navegador interno de Claude",
+    "chrome-browser": "Usar tu Chrome",
+    "computer-use": "Usar programas de tu compu",
+    "deep-research": "Investigar un tema en muchas fuentes",
+    "docs": "Documentos para compartir y comentar",
+    "docx": "Archivos de Word",
+    "import-memory": "Traer la memoria de otra IA",
+    "morning": "Resumen de la mañana",
+    "pdf": "Leer, crear y editar PDF",
+    "pptx": "Presentaciones de PowerPoint",
+    "find-skills": "Buscar e instalar skills nuevas",
+    "skill-creator": "Crear y mejorar skills",
+    "xlsx": "Planillas de Excel",
+    "accessibility-review": "Revisar accesibilidad",
+    "design-critique": "Crítica de un diseño",
+    "design-handoff": "Especificaciones para pasar a desarrollo",
+    "design-system": "Ordenar tu sistema de diseño",
+    "research-synthesis": "Resumir investigación de usuarios",
+    "user-research": "Planear entrevistas y pruebas",
+    "ux-copy": "Textos de botones, errores y pantallas",
+    "cowork-plugin-customizer": "Adaptar un plugin a tu forma de trabajar",
+    "create-cowork-plugin": "Crear un plugin desde cero",
+    "clip": "Cortar un video largo en clips verticales",
+    "find": "Encontrar videos en tendencia para recortar",
+    "linkedin-comment-drafter": "Redactar comentarios",
+    "linkedin-content-planner": "Plan de contenido de 7 días",
+    "linkedin-employee-advocacy": "Que tu equipo publique",
+    "linkedin-engager-analytics": "Ver quién interactúa y si te sirve",
+    "linkedin-hook-extractor": "Sacar la fórmula de un post viral",
+    "linkedin-humanizer": "Sacar el tono de IA de un post",
+    "linkedin-interviewer": "Te entrevista para sacar historias",
+    "linkedin-post-writer": "Escribir un post desde cero",
+    "linkedin-profile-optimizer": "Mejorar tu perfil",
+    "linkedin-reply-handler": "Responder comentarios",
+    "linkedin-repurposer": "Convertir otro contenido en un post",
+    "linkedin-thread-monitor": "Seguir las respuestas a tus comentarios"
+  },
+  "plugins": {
+    "superpowers": {
+      "que": "Métodos de trabajo para programar: planificar, depurar y revisar paso a paso.",
+      "dibujo": "rayo"
+    },
+    "linkedin-skills": {
+      "que": "Todo para LinkedIn: posts, comentarios, perfil y plan semanal.",
+      "dibujo": "globo"
+    },
+    "clipper": {
+      "que": "Encuentra videos en tendencia y los corta en clips verticales.",
+      "dibujo": "tijera"
+    },
+    "design": {
+      "que": "Crítica, accesibilidad, investigación de usuarios y textos de interfaz.",
+      "dibujo": "paleta"
+    },
+    "cowork-plugin-management": {
+      "que": "Crear y adaptar tus propios plugins.",
+      "dibujo": "engranaje"
+    }
+  }
+}
