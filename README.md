@@ -1,6 +1,12 @@
 # Devteca
 
-Tu biblioteca de desarrollo: un panel que corre en tu compu y junta en un solo lugar tus proyectos, skills, plugins y chats de Claude Code, cada uno con su dibujo.
+Muchos proyectos a medias y ninguna idea de en qué quedó cada uno. Devteca los junta en un panel que corre en tu compu: abrís uno y ves su foto, dónde quedó y qué sigue, sin tener que entrar a cada proyecto a pedir un resumen.
+
+Gratis, de código abierto y se instala con un comando:
+
+```bash
+npx -y github:gcapuccia/devteca
+```
 
 ![Portada del panel con proyectos de ejemplo](docs/portada.jpg)
 
@@ -24,6 +30,8 @@ Necesitás [Node.js](https://nodejs.org) 18 o más nuevo.
 
 > Instalá la skill de https://github.com/gcapuccia/devteca y después instalá Devteca en mi compu.
 
+**A mano, solo el panel:** el comando de arriba. Necesita también [Git](https://git-scm.com).
+
 **A mano, como skill:**
 
 ```bash
@@ -32,14 +40,13 @@ npx skills add gcapuccia/devteca -g
 
 Después pedile a tu asistente: «instalá Devteca».
 
-**A mano, solo el panel:**
-
-```bash
-git clone https://github.com/gcapuccia/devteca
-node devteca/skills/devteca/app/instalar.mjs
-```
-
 Te queda el acceso directo «Devteca» en el escritorio. El panel corre en segundo plano, sin ventana de consola; para cerrarlo, usá «Apagar panel», al final de la página.
+
+## Con qué funciona
+
+- **Proyectos, fotos, notas y estados:** con cualquier proyecto de tu compu, uses la IA que uses o ninguna.
+- **Resúmenes, chats, skills y plugins:** por ahora lee los de Claude Code.
+- **Sistemas:** probado en Windows. En Mac y Linux está preparado pero sin probar; si algo falla, abrí un issue.
 
 ## Los resúmenes
 
