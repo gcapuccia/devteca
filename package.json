@@ -1,6 +1,6 @@
 {
   "name": "devteca",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Panel local para ver juntos tus proyectos, skills, plugins y chats de Claude Code",
   "type": "module",

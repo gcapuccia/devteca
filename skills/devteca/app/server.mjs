@@ -161,7 +161,7 @@ function ultimoMensaje(f) {
 }
 
 // La app de Claude guarda una ficha por chat. Si cambia de lugar o de formato, el panel sigue andando sin chats.
-function scanChats() {
+function scanChats(mudados) {
   const out = new Map(), LOCAL = process.env.LOCALAPPDATA || '', ROAM = process.env.APPDATA || '';
   const bases = [...(LOCAL ? dirs(path.join(LOCAL, 'Claude-Data')).map(d => path.join(LOCAL, 'Claude-Data', d)) : []), ...(ROAM ? [path.join(ROAM, 'Claude')] : []), path.join(HOME, 'Library', 'Application Support', 'Claude'), path.join(HOME, '.config', 'Claude')].map(d => path.join(d, 'claude-code-sessions'));
   for (const b of bases) for (const c of dirs(b)) for (const o of dirs(path.join(b, c))) {
@@ -170,7 +170,7 @@ function scanChats() {
     for (const f of fs_.filter(f => /^local_[\w-]+\.json$/.test(f))) {
       const j = json(path.join(dir, f));
       if (!j.cwd || j.isArchived || !/^local_[\w-]+$/.test(j.sessionId || '')) continue;
-      const k = key(j.originCwd || j.cwd), l = out.get(k) || [];
+      const k0 = key(j.originCwd || j.cwd), k = mudados.get(k0) || k0, l = out.get(k) || [];
       if (l.some(x => x.id === j.sessionId)) continue;
       l.push({ id: j.sessionId, titulo: j.title || 'Sin título', ultima: j.lastActivityAt || 0, nota: j.turnWrapUp?.description || '', espera: j.postTurnSummary?.needs_action || '' });
       out.set(k, l);
@@ -185,7 +185,10 @@ const HABITUALES = ['Projects', 'Proyectos', 'projects', 'proyectos', 'code', 'C
 const pareceProyecto = p => ['.git', 'package.json', 'composer.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'project.godot', 'index.html', 'index.php', 'CLAUDE.md'].some(f => exists(path.join(p, f)));
 
 async function scanProjects(cat, plugins) {
-  const chats = scanChats(), resumenes = new Map(Object.entries(json(path.join(MIO, 'resumenes.json'))).map(([k, v]) => [k.toLowerCase(), v]));
+  // mudados: carpeta vieja → carpeta actual, para no perder los chats de un proyecto que cambió de lugar.
+  const mudados = new Map(Object.entries(cat.mudados || {}).map(([v, n]) => [key(v), key(n)]));
+  const slug = p => p.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+  const chats = scanChats(mudados), resumenes = new Map(Object.entries(json(path.join(MIO, 'resumenes.json'))).map(([k, v]) => [k.toLowerCase(), v]));
   const found = new Map(), ign = new Set([HOME, ...cat.ignorar].map(key));
   const add = p => { if (exists(p) && fs.statSync(p).isDirectory() && !ign.has(key(p)) && !/[\\/](appdata|library|worktrees)[\\/]/.test(key(p)) && !key(p).startsWith(key(os.tmpdir())) && !key(p).startsWith(key(MIO))) found.set(key(p), found.get(key(p)) || path.resolve(p)); };
   for (const r of cat.carpetas || HABITUALES) for (const d of dirs(r)) if (!d.startsWith('.') && (cat.carpetas || pareceProyecto(path.join(r, d)))) add(path.join(r, d));
@@ -205,7 +208,8 @@ async function scanProjects(cat, plugins) {
     const isGit = exists(path.join(p, '.git'));
     const [log, st] = isGit ? await Promise.all([git(p, ['log', '-5', '--format=%ct%x09%s']), git(p, ['status', '--porcelain'])]) : [null, null];
     const commits = (log || '').split('\n').filter(Boolean).map(l => { const [t, ...m] = l.split('\t'); return { fecha: Number(t) * 1000, mensaje: m.join('\t') }; });
-    const ses = sesiones.get(p.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase());
+    const varias = [p, ...[...mudados].filter(([, n]) => n === key(p)).map(([v]) => v)].map(x => sesiones.get(slug(x))).filter(Boolean);
+    const ses = varias.length ? { cantidad: varias.reduce((n, x) => n + x.cantidad, 0), ultima: Math.max(...varias.map(x => x.ultima)) } : null;
     const archivos = Math.max(0, ...entries.filter(e => !IGNORE.has(e)).map(e => mtime(path.join(p, e))));
     const commit = commits[0]?.fecha || 0, ch = chats.get(key(p)) || [];
     const sk = [...new Set([...skillsIn(path.join(p, '.claude', 'skills')), ...commandsIn(path.join(p, '.claude', 'commands'))].map(s => s.name))].sort();

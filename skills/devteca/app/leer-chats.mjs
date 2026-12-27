@@ -15,6 +15,8 @@ export const esClaveDe = (k, ruta) => [ruta.toLowerCase(), path.basename(ruta).t
 // Proyectos con chats más nuevos que su resumen, del más reciente al más viejo.
 export function pendientes({ todos = false, filtro = '' } = {}) {
   let res = {}; if (fs.existsSync(RESUMENES)) res = JSON.parse(fs.readFileSync(RESUMENES, 'utf8').replace(/^\uFEFF/, ''));
+  let mudados = {}; try { mudados = JSON.parse(fs.readFileSync(path.join(MIO, 'config.json'), 'utf8').replace(/^\uFEFF/, '')).mudados || {}; } catch {}
+  mudados = new Map(Object.entries(mudados).map(([v, n]) => [path.resolve(v).toLowerCase(), path.resolve(n)]));
   const proyectos = new Map();
   for (const d of fs.existsSync(RAIZ) ? fs.readdirSync(RAIZ) : []) {
     const dir = path.join(RAIZ, d); if (!fs.statSync(dir).isDirectory()) continue;
@@ -28,9 +30,9 @@ export function pendientes({ todos = false, filtro = '' } = {}) {
         if (j.type === 'assistant') respuestas.push(t);
         else if (j.type === 'user' && !t.startsWith('<') && !t.startsWith('This session is being continued')) pedidos.push(t.slice(0, 200));
       }
-      if (!cwd || !respuestas.length || !fs.existsSync(cwd)) continue;
-      const ruta = path.resolve(cwd), k = ruta.toLowerCase();
-      if (k === path.resolve(HOME).toLowerCase() || /[\\/](appdata|library|worktrees)[\\/]/.test(k)) continue;
+      if (!cwd || !respuestas.length) continue;
+      const ruta = mudados.get(path.resolve(cwd).toLowerCase()) || path.resolve(cwd), k = ruta.toLowerCase();
+      if (k === path.resolve(HOME).toLowerCase() || /[\\/](appdata|library|worktrees)[\\/]/.test(k) || !fs.existsSync(ruta)) continue;
       const p = proyectos.get(k) || { ruta, chats: [] }; p.chats.push({ titulo, ultima, pedidos: pedidos.slice(-12), final: respuestas.at(-1).slice(0, 2000) }); proyectos.set(k, p);
     }
   }
