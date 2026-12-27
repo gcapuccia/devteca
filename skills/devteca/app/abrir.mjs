@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777, URL_ = `http://localhost:${PORT}`;
-const MIO = process.env.MI_ALBUM || path.join(os.homedir(), '.mi-album');
+const MIO = process.env.DEVTECA || path.join(os.homedir(), '.devteca');
 const LOG = path.join(MIO, 'registro.txt');
 
-const responde = async () => { try { const r = await fetch(URL_ + '/api/hola', { signal: AbortSignal.timeout(1500) }); return (await r.json()).app === 'mi-album'; } catch { return false; } };
+const responde = async () => { try { const r = await fetch(URL_ + '/api/hola', { signal: AbortSignal.timeout(1500) }); return (await r.json()).app === 'devteca'; } catch { return false; } };
 function mostrar(x) {
   if (process.argv.includes('--sin-navegador')) return console.log(x);
   const [exe, args] = process.platform === 'win32' ? ['rundll32.exe', ['url.dll,FileProtocolHandler', x]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [x]];

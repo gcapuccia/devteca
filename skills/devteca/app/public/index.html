@@ -2,20 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mi álbum de proyectos</title>
+<title>Devteca</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="movimiento.css">
 </head>
 <body>
 <header class="barra">
-  <a class="marca" href="#inicio">Mi álbum</a>
+  <a class="marca" href="#inicio">Devteca</a>
   <nav aria-label="Secciones"><a href="#proyectos">Proyectos <b id="n-proyectos"></b></a><a href="#skills">Skills <b id="n-skills"></b></a><a href="#plugins">Plugins <b id="n-plugins"></b></a></nav>
   <input id="buscar" type="search" placeholder="Buscar en todo" aria-label="Buscar en proyectos, skills y plugins">
   <button id="actualizar" class="boton">Actualizar</button>
 </header>
 <main id="inicio">
   <p id="aviso" role="status">Mirando tus carpetas…</p>
+  <div id="pregunta" class="pregunta" hidden><div><h2>¿Querés que los resúmenes se actualicen solos?</h2><p>Una vez por día, Claude lee el final de tus chats nuevos y anota dónde quedó cada proyecto. Gasta tokens de tu plan, pero solo cuando hay novedades. Lo podés cambiar abajo de todo.</p></div><div class="acciones"><button class="boton fuerte" data-auto="si">Sí, encender</button><button class="boton" data-auto="no">No, los pido yo</button></div></div>
   <section id="portada" class="portada" hidden></section>
   <section id="proyectos" hidden>
     <div class="titulo"><h2>Proyectos</h2>
@@ -33,7 +34,7 @@
     <div class="titulo"><h2>Plugins y conexiones</h2></div>
     <div id="lista-plugins"></div>
   </section>
-  <footer><p class="suave">El panel queda encendido en segundo plano para abrir más rápido.</p><button id="apagar" class="boton">Apagar panel</button></footer>
+  <footer><div class="auto"><button id="auto" class="llave" role="switch" aria-checked="false" aria-labelledby="auto-t"><span></span></button><div><b id="auto-t">Resúmenes automáticos</b><p id="auto-d" class="suave"></p></div></div><p class="suave">El panel queda encendido en segundo plano para abrir más rápido.</p><button id="apagar" class="boton">Apagar panel</button></footer>
 </main>
 <dialog id="ficha" aria-labelledby="ficha-nombre"></dialog>
 <div id="mensaje" role="status" aria-live="polite"></div>

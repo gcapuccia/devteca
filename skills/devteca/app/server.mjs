@@ -5,13 +5,14 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import * as auto from './auto.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777;
 const HOME = os.homedir();
 const CLAUDE = path.join(HOME, '.claude');
 // Lo de cada persona vive acá, separado del programa: al actualizar no se toca.
-const MIO = process.env.MI_ALBUM || path.join(HOME, '.mi-album');
+const MIO = process.env.DEVTECA || path.join(HOME, '.devteca');
 const DATOS = path.join(MIO, 'datos.json');
 const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 const ESTADOS = ['', 'en-marcha', 'pausado', 'terminado', 'idea'];
@@ -184,7 +185,7 @@ const HABITUALES = ['Projects', 'Proyectos', 'projects', 'proyectos', 'code', 'C
 const pareceProyecto = p => ['.git', 'package.json', 'composer.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'project.godot', 'index.html', 'index.php', 'CLAUDE.md'].some(f => exists(path.join(p, f)));
 
 async function scanProjects(cat, plugins) {
-  const chats = scanChats(), resumenes = json(path.join(MIO, 'resumenes.json'));
+  const chats = scanChats(), resumenes = new Map(Object.entries(json(path.join(MIO, 'resumenes.json'))).map(([k, v]) => [k.toLowerCase(), v]));
   const found = new Map(), ign = new Set([HOME, ...cat.ignorar].map(key));
   const add = p => { if (exists(p) && fs.statSync(p).isDirectory() && !ign.has(key(p)) && !/[\\/](appdata|library|worktrees)[\\/]/.test(key(p)) && !key(p).startsWith(key(os.tmpdir())) && !key(p).startsWith(key(MIO))) found.set(key(p), found.get(key(p)) || path.resolve(p)); };
   for (const r of cat.carpetas || HABITUALES) for (const d of dirs(r)) if (!d.startsWith('.') && (cat.carpetas || pareceProyecto(path.join(r, d)))) add(path.join(r, d));
@@ -211,7 +212,7 @@ async function scanProjects(cat, plugins) {
     return {
       id: 'proyecto:' + key(p), carpeta, ruta: p, nombre: c.nombre || carpeta, grupo: c.grupo || grupo, dibujo: c.dibujo || dib,
       que: c.que || readmeLine(p), tech: t, vacia: !entries.length, git: isGit,
-      commit: commits[0] || null, commits, chats: ch, resumen: resumenes[p] || resumenes[carpeta] || null, sinGuardar: st == null ? null : st.split('\n').filter(Boolean).length,
+      commit: commits[0] || null, commits, chats: ch, resumen: resumenes.get(p.toLowerCase()) || resumenes.get(carpeta.toLowerCase()) || null, sinGuardar: st == null ? null : st.split('\n').filter(Boolean).length,
       claude: ses || null, actividad: Math.max(commit, archivos, ses?.ultima || 0, ch[0]?.ultima || 0) || mtime(p), skills: sk,
       plugins: plugins.filter(x => x.enProyectos.some(e => e.activo && e.nombre.toLowerCase() === carpeta.toLowerCase())).map(x => x.nombre),
     };
@@ -231,7 +232,7 @@ async function scan() {
   for (const p of proyectos) chatsDe.set(p.id, new Set(p.chats.map(c => c.id)));
   for (const x of [...plugins, ...skills, ...proyectos]) rutas.set(x.id, x.ruta);
   return {
-    hecho: Date.now(), proyectos, skills, grupos: cat.grupos, appClaude: APP_CLAUDE(),
+    hecho: Date.now(), proyectos, skills, grupos: cat.grupos, appClaude: APP_CLAUDE(), auto: auto.leer(),
     plugins: plugins.map(p => ({ ...p, skills: p.skills.map(s => s.name) })),
     familias: cat.familias.map(({ skills: _, ...f }) => f), conectores: cat.conectores,
     mcp: Object.keys(json(path.join(HOME, '.claude.json')).mcpServers || {}), datos: json(DATOS),
@@ -246,13 +247,20 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
+// Los resúmenes corren en otro proceso para no trabar el panel.
+function revisar() {
+  if (!auto.toca()) return;
+  auto.guardar({ corriendo: Date.now() });
+  spawn(process.execPath, [path.join(HERE, 'auto.mjs'), 'correr'], { cwd: MIO, stdio: 'ignore', windowsHide: true }).on('error', () => {});
+}
+
 http.createServer(async (req, res) => {
   try {
     // Evita que otra página web le hable a este panel.
     if (!HOSTS.has(req.headers.host)) return send(res, 403, { error: 'Host no permitido' });
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET') {
-      if (url.pathname === '/api/hola') return send(res, 200, { app: 'mi-album' });
+      if (url.pathname === '/api/hola') return send(res, 200, { app: 'devteca' });
       if (url.pathname === '/api/todo') return send(res, 200, await scan());
       const f = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
       if (!/^[\w-]+\.(html|js|css)$/.test(f) || !exists(path.join(HERE, 'public', f))) return send(res, 404, { error: 'No existe' });
@@ -261,6 +269,9 @@ http.createServer(async (req, res) => {
     if (req.method !== 'POST' || !HOSTS.has((req.headers.origin || '').replace('http://', '')) || !(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 403, { error: 'Pedido no permitido' });
     let raw = ''; for await (const c of req) { raw += c; if (raw.length > 20000) return send(res, 413, { error: 'Demasiado largo' }); }
     if (url.pathname === '/api/apagar') { send(res, 200, { ok: true }); return setTimeout(() => process.exit(0), 200); }
+    if (url.pathname === '/api/auto') {
+      const e = auto.cambiar(JSON.parse(raw).activo === true); send(res, 200, e); return revisar();
+    }
     const b = JSON.parse(raw), ruta = rutas.get(b.id);
     if (!ruta) return send(res, 404, { error: 'No lo encuentro. Tocá Actualizar.' });
     if (url.pathname === '/api/chat') {
@@ -295,4 +306,7 @@ http.createServer(async (req, res) => {
 }).on('error', e => {
   if (e.code === 'EADDRINUSE') { console.log(`El puerto ${PORT} ya está en uso: seguramente el panel ya está abierto.`); process.exit(0); }
   throw e;
-}).listen(PORT, '127.0.0.1', () => console.log(`Panel listo en http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => {
+  console.log(`Panel listo en http://localhost:${PORT}`);
+  setTimeout(revisar, 5000); setInterval(revisar, 10 * 6e4);
+});

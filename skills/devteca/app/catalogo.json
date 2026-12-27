@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Textos y grupos generales del programa. Para cambiar algo solo en tu panel usá ~/.mi-album/config.json: tiene prioridad y no se pisa al actualizar.",
+  "_ayuda": "Textos y grupos generales del programa. Para cambiar algo solo en tu panel usá ~/.devteca/config.json: tiene prioridad y no se pisa al actualizar.",
   "grupos": [
     [
       "Webs y sistemas",

@@ -1,6 +1,6 @@
-# Mi álbum
+# Devteca
 
-Un panel que corre en tu compu y junta en un solo lugar tus proyectos, skills, plugins y chats de Claude Code, cada uno con su dibujo.
+Tu biblioteca de desarrollo: un panel que corre en tu compu y junta en un solo lugar tus proyectos, skills, plugins y chats de Claude Code, cada uno con su dibujo.
 
 ![Portada del panel con proyectos de ejemplo](docs/portada.jpg)
 
@@ -20,41 +20,53 @@ Necesitás [Node.js](https://nodejs.org) 18 o más nuevo.
 
 **Pidiéndoselo a tu IA.** Pegá esto en Claude Code o en otro asistente que pueda usar la terminal:
 
-> Instalá la skill de https://github.com/gcapuccia/mi-album y después instalá Mi álbum en mi compu.
+> Instalá la skill de https://github.com/gcapuccia/devteca y después instalá Devteca en mi compu.
 
 **A mano, como skill:**
 
 ```bash
-npx skills add gcapuccia/mi-album -g
+npx skills add gcapuccia/devteca -g
 ```
 
-Después pedile a tu asistente: «instalá mi álbum».
+Después pedile a tu asistente: «instalá Devteca».
 
 **A mano, solo el panel:**
 
 ```bash
-git clone https://github.com/gcapuccia/mi-album
-node mi-album/skills/mi-album/app/instalar.mjs
+git clone https://github.com/gcapuccia/devteca
+node devteca/skills/devteca/app/instalar.mjs
 ```
 
-Te queda el acceso directo «Mi album» en el escritorio. El panel corre en segundo plano, sin ventana de consola; para cerrarlo, usá «Apagar panel», al final de la página.
+Te queda el acceso directo «Devteca» en el escritorio. El panel corre en segundo plano, sin ventana de consola; para cerrarlo, usá «Apagar panel», al final de la página.
 
 ## Los resúmenes
 
-Pedile a Claude: «actualizá los resúmenes de mi álbum». Lee el final de tus chats guardados y escribe en qué quedó cada proyecto. Usa tu propio plan de Claude.
+Hay dos formas, y al instalarlo te pregunta cuál preferís:
+
+- **A pedido:** decile a Claude «actualizá los resúmenes de Devteca».
+- **Automática:** una vez por día, si el panel está prendido (también en segundo plano).
+
+Se cambia con el interruptor al final del panel o desde Claude Code:
+
+```text
+/devteca-auto on
+/devteca-auto off
+```
+
+La forma automática gasta tokens de tu plan. Usa el modelo más económico, solo mira proyectos con chats nuevos, hasta 5 por vez, y si no hubo novedades no gasta nada. El panel te muestra cuántos tokens usó la última vez. Necesita el comando `claude` instalado y con la sesión iniciada.
 
 ## Tus datos
 
-- El panel solo escucha en tu compu (`127.0.0.1`) y no manda nada a internet.
-- Tus notas, resúmenes y configuración están en `~/.mi-album`, separados del programa.
-- Cuando pedís los resúmenes, tu asistente lee esos chats como cualquier otro archivo que le muestres.
+- El panel solo escucha en tu compu (`127.0.0.1`). Nadie más recibe tus datos, tampoco quien hizo Devteca.
+- Tus notas, resúmenes y configuración están en `~/.devteca`, separados del programa.
+- Para escribir los resúmenes, a pedido o en automático, el final de tus chats pasa por Claude con tu propia cuenta. En automático, Claude corre sin herramientas: no puede tocar archivos ni ejecutar nada.
 
 ## Actualizar o desinstalar
 
 Volvé a correr el instalador para actualizar: conserva tus datos. Para desinstalar:
 
 ```bash
-node ~/.mi-album/app/instalar.mjs --quitar
+node ~/.devteca/app/instalar.mjs --quitar
 ```
 
 ## Compatibilidad

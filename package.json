@@ -1,10 +1,10 @@
 {
-  "name": "mi-album",
-  "version": "1.0.0",
+  "name": "devteca",
+  "version": "1.1.0",
   "private": true,
   "description": "Panel local para ver juntos tus proyectos, skills, plugins y chats de Claude Code",
   "type": "module",
-  "bin": { "mi-album": "skills/mi-album/app/instalar.mjs" },
+  "bin": { "devteca": "skills/devteca/app/instalar.mjs" },
   "engines": { "node": ">=18" },
   "license": "MIT"
 }

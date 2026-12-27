@@ -21,7 +21,7 @@ async function mandar(url, body) {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json();
     if (!r.ok) throw Error(j.error); return j;
-  } catch (e) { decir(e instanceof TypeError ? 'El panel está cerrado. Abrilo de nuevo con el acceso directo «Mi album».' : e.message); return null; }
+  } catch (e) { decir(e instanceof TypeError ? 'El panel está cerrado. Abrilo de nuevo con el acceso directo «Devteca».' : e.message); return null; }
 }
 
 function figu(p) {
@@ -75,9 +75,21 @@ function verPortada() {
   const mes = rec.filter(p => Date.now() - p.actividad <= 30 * DIA).length, cam = rec.filter(p => p.sinGuardar > 0).length;
   $('#portada').innerHTML = `<h1>Lo último en lo que trabajaste</h1><p class="resumen">${plural(mes, 'proyecto tuvo', 'proyectos tuvieron')} actividad en los últimos 30 días. ${cam ? `${plural(cam, 'tiene', 'tienen')} cambios sin commit.` : 'No hay cambios sin commit.'}</p><div class="escena">${rec.slice(0, 3).map(toma).join('')}</div>`;
 }
+function verAuto() {
+  const a = T.auto, k = Intl.NumberFormat('es-AR');
+  $('#pregunta').hidden = typeof a.activo === 'boolean';
+  $('#auto').setAttribute('aria-checked', a.activo === true);
+  $('#auto-d').textContent = a.corriendo && Date.now() - a.corriendo < 9e5 ? 'Actualizando ahora. Tocá «Actualizar» en un minuto.'
+    : a.activo && a.error ? a.error
+    : (a.activo ? `Encendidos: cada ${a.horas} horas, solo si hay chats nuevos.` : 'Apagados. Al encenderlos usan tokens de tu plan.') + (a.ultimo && !a.error ? ` Última vez ${hace(a.ultimo)}: ${plural(a.proyectos, 'proyecto', 'proyectos')}, ${k.format(a.tokens)} tokens.` : '');
+}
+async function cambiarAuto(si) {
+  const r = await mandar('/api/auto', { activo: si }); if (!r) return;
+  T.auto = r; verAuto(); decir(si ? 'Resúmenes automáticos encendidos' : 'Resúmenes automáticos apagados');
+}
 function pintar() {
   $('#portada').hidden = !!busca;
-  verPortada(); verProyectos(); verSkills(); verPlugins(); mirar();
+  verPortada(); verProyectos(); verSkills(); verPlugins(); verAuto(); mirar();
 }
 
 // ---- Movimiento ----
@@ -138,7 +150,7 @@ function resumen(p) {
   if (r) h += `<h4>Lo que trabajamos</h4><ul>${r.hecho.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h4>En qué quedamos</h4><p>${esc(r.quedamos)}</p><h4>Lo que sigue</h4><p>${esc(r.sigue)}</p>`;
   else if (p.commits.length) h += `<h4>Últimos cambios guardados en Git</h4><ul>${p.commits.map(x => `<li>${esc(x.mensaje)} <span class="suave">(${hace(x.fecha)})</span></li>`).join('')}</ul>`;
   if (nuevo) h += `<h4>${r ? 'Después de este resumen' : 'Lo último en el chat'}</h4>${c.nota ? `<p>${esc(c.nota)}</p>` : ''}${c.espera ? `<p>Espera tu respuesta: ${esc(c.espera)}</p>` : ''}`;
-  return `<section class="resumen"><h3>Dónde quedó</h3>${h || (p.claude ? '' : '<p>Todavía no hay chats ni commits de este proyecto.</p>')}${!r && p.claude ? '<p class="pista">Para tener el resumen, pedile a Claude: «actualizá los resúmenes de mi álbum».</p>' : ''}${r ? `<p class="suave">Resumen del ${fecha(r.hasta)}${c ? `. Último chat: ${hace(c.ultima)}` : ''}</p>` : ''}</section>`;
+  return `<section class="resumen"><h3>Dónde quedó</h3>${h || (p.claude ? '' : '<p>Todavía no hay chats ni commits de este proyecto.</p>')}${!r && p.claude ? '<p class="pista">Para tener el resumen, pedile a Claude: «actualizá los resúmenes de Devteca».</p>' : ''}${r ? `<p class="suave">Resumen ${r.auto ? 'automático ' : ''}del ${fecha(r.hasta)}${c ? `. Último chat: ${hace(c.ultima)}` : ''}</p>` : ''}</section>`;
 }
 const otrosChats = p => p.chats.length > 1 ? `<div class="chats"><h3>Otros chats</h3>${p.chats.slice(1).map(c => `<button data-chat="${esc(c.id)}"><span>${esc(c.titulo)}</span><span class="suave">${hace(c.ultima)}</span></button>`).join('')}</div>` : '';
 function abrir(id) {
@@ -179,7 +191,9 @@ async function guardar(id, cambio, msg) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (e.target === $('#ficha')) return cerrarFicha(); if (!b) return;
   const id = $('#ficha').dataset.id, q = b.dataset;
-  if (b.id === 'apagar') { if (await mandar('/api/apagar', {})) { document.querySelectorAll('main section, main footer').forEach(x => { x.hidden = true; }); $('#aviso').hidden = false; $('#aviso').textContent = 'Panel apagado. Ya podés cerrar esta pestaña. Para volver, usá el acceso directo «Mi album».'; } return; }
+  if (b.id === 'auto') return cambiarAuto(b.getAttribute('aria-checked') !== 'true');
+  if (q.auto) return cambiarAuto(q.auto === 'si');
+  if (b.id === 'apagar') { if (await mandar('/api/apagar', {})) { document.querySelectorAll('main section, main footer, #pregunta').forEach(x => { x.hidden = true; }); $('#aviso').hidden = false; $('#aviso').textContent = 'Panel apagado. Ya podés cerrar esta pestaña. Para volver, usá el acceso directo «Devteca».'; } return; }
   if (q.id) mostrarFicha(q.id, b);
   else if (q.fam) {
     familia = familia === q.fam ? '' : q.fam; verSkills(); mirar();
@@ -216,7 +230,7 @@ async function cargar() {
     const antes = T; T = j; a.hidden = true; ['proyectos', 'skills', 'plugins'].forEach(k => { $('#' + k).hidden = false; $('#n-' + k).textContent = T[k].length; });
     if (!familia && !antes) familia = 'video';
     pintar(); if (antes) decir('Panel actualizado');
-  } catch (e) { a.hidden = false; a.textContent = 'No pude leer tus carpetas: ' + (e instanceof TypeError ? 'el panel está cerrado. Abrilo con el acceso directo «Mi album».' : e.message); }
+  } catch (e) { a.hidden = false; a.textContent = 'No pude leer tus carpetas: ' + (e instanceof TypeError ? 'el panel está cerrado. Abrilo con el acceso directo «Devteca».' : e.message); }
   b.disabled = false; b.textContent = 'Actualizar';
 }
 cargar();
