@@ -14,6 +14,7 @@ npx -y github:gcapuccia/devteca
 
 - Ver todos tus proyectos, cuándo los tocaste por última vez y cuáles tienen cambios sin commit.
 - Leer en qué trabajaste, dónde quedó cada proyecto y qué sigue.
+- Elegir cómo ver el inicio con el botón «Vista»: por grupos, «Retomar» (en qué quedaste y qué sigue) o una línea de tiempo del proyecto más nuevo al más quieto. Tu elección queda guardada en ese navegador.
 - Volver al último chat de un proyecto con un botón, si usás la app de escritorio de Claude.
 - Que los proyectos, skills y plugins nuevos aparezcan solos, sin gastar tokens.
 - Reconocer cada proyecto por una foto: si tiene la web publicada, el panel la saca solo, una única vez. También podés subir o pegar la tuya.

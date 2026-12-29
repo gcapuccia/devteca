@@ -70,10 +70,68 @@ function verPlugins() {
 }
 
 const toma = (p, i) => `<button class="toma c-${colorG(p.grupo)} ${i ? '' : 'actua'}" data-id="${esc(p.id)}"><span class="texto"><span class="nombre">${esc(p.nombre)}</span><span class="que">${esc(p.que)}</span><span class="cuando">Actividad ${esc(hace(p.actividad))}</span></span>${dibujo(p.dibujo)}</button>`;
+// ---- Vistas del inicio: cada persona elige una y queda guardada en su navegador ----
+const VISTAS = { grupos: verGrupos, retomar: verRetomar, linea: verLinea };
+let vista = 'grupos';
+try { const v = localStorage.getItem('devteca.vista'); if (Object.hasOwn(VISTAS, v)) vista = v; } catch {}
+const abiertas = new Set(); // columnas de la línea de tiempo desplegadas
+const may = s => s.replace(/^./, x => x.toUpperCase());
+const diasDe = p => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(p.actividad).setHours(0, 0, 0, 0)) / DIA);
+// Lo que pasó en el último chat, si es más nuevo que el resumen.
+const chatNuevo = p => { const c = p.chats[0]; return c && (!p.resumen || c.ultima > p.resumen.hasta) && (c.nota || c.espera) ? c : null; };
+// Con lo que haya de cada proyecto: chat, resumen, commit o descripción.
+function comoVa(p) {
+  const c = chatNuevo(p), r = p.resumen, h = [];
+  if (c?.nota) h.push(['En qué quedaste', c.nota]); else if (!c && r) h.push(['En qué quedaste', r.quedamos]);
+  if (c?.espera) h.push(['Espera tu respuesta', c.espera]); else if (!c && r) h.push(['Qué sigue', r.sigue]);
+  if (!h.length && p.commit) h.push(['Último commit', p.commit.mensaje]);
+  return h.filter(x => x[1]);
+}
+const paso = p => { const x = comoVa(p).at(-1); return !x ? esc(p.que) : x[0] === 'Qué sigue' ? esc(x[1]) : `<span class="suave">${x[0]}:</span> ${esc(x[1])}`; };
+const comando = p => `cd "${p.ruta}"\nclaude${p.claude ? ' --continue' : ''}`;
+const seguir = (p, texto, clase = '') => `<button class="boton ${clase}" aria-label="${texto}: ${esc(p.nombre)}" ${T.appClaude ? `data-de="${esc(p.id)}" data-chat="${esc(p.chats[0]?.id || '')}"` : `data-copiar="${esc(comando(p))}"`}>${texto}</button>`;
+const sinCommit = p => p.sinGuardar > 0 ? `${plural(p.sinGuardar, 'archivo', 'archivos')} sin commit` : '';
+const lam = p => `<span class="lamina c-${colorG(p.grupo)}">${dibujo(p.dibujo)}</span>`;
+
+function verRetomar(rec) {
+  const [p, ...resto] = rec.filter(x => datos(x.id).estado !== 'terminado'), otros = resto.filter(x => diasDe(x) < 120), quietos = rec.filter(x => diasDe(x) >= 120).length;
+  if (!p) return '<h1>Seguí donde quedaste</h1><p class="resumen">No hay proyectos en marcha.</p>';
+  const va = comoVa(p);
+  return `<h1>Seguí donde quedaste</h1><article class="primero c-${colorG(p.grupo)} ${p.foto ? '' : 'actua'}">
+    <button class="vista-foto" data-id="${esc(p.id)}" aria-label="Ver ficha de ${esc(p.nombre)}">${p.foto ? `<img src="/foto?id=${encodeURIComponent(p.id)}&v=${p.foto.v}" alt="">` : dibujo(p.dibujo)}</button>
+    <div class="texto"><div><h2>${esc(p.nombre)}</h2><p class="cuando">${esc([`Actividad ${hace(p.actividad)}`, sinCommit(p)].filter(Boolean).join('. '))}.</p></div>
+    ${va.length ? va.map(([t, x], i) => `<div><h3>${t}</h3><p class="${i === va.length - 1 ? 'sigue' : ''}">${esc(x)}</p></div>`).join('') : `<p class="sigue">${esc(p.que)}</p>`}
+    <div class="acciones">${seguir(p, T.appClaude ? 'Seguir en Claude' : 'Copiar comando de Claude', 'claro')}<button class="boton borde" data-id="${esc(p.id)}">Ver ficha</button></div></div></article>
+    ${otros.length ? `<h2 class="sub">También en marcha</h2><ul class="lista-r">${otros.slice(0, 6).map(x => `<li><button class="abre-p" data-id="${esc(x.id)}">${lam(x)}<span class="nombre">${esc(x.nombre)}</span></button><p class="que">${paso(x)}</p><span class="cuando">${may(hace(x.actividad))}</span>${seguir(x, 'Seguir')}</li>`).join('')}</ul>` : ''}
+    ${quietos ? `<div class="resto"><p class="suave">${plural(quietos, 'proyecto lleva', 'proyectos llevan')} 4 meses o más sin moverse.</p><button class="boton" data-quietos>Ver los quietos</button></div>` : ''}`;
+}
+
+function verLinea(rec) {
+  const l = rec.filter(p => datos(p.id).estado !== 'terminado'), mes = l.filter(p => diasDe(p) <= 30).length;
+  const cols = [['Hoy y ayer', 0, 1, 3], ['Esta semana', 2, 7, 3], ['Este mes', 8, 30, 3], ['Más de un mes', 31, Infinity, 6]];
+  return `<h1>Tus proyectos, del más nuevo al más quieto</h1><p class="resumen">${mes} con actividad en los últimos 30 días y ${plural(l.length - mes, 'quieto', 'quietos')}.</p><div class="linea">${cols.map(([t, de, a, tope], i) => {
+    const ps = l.filter(p => diasDe(p) >= de && diasDe(p) <= a), ver = abiertas.has(i) ? ps : ps.slice(0, tope), quieto = i === 3;
+    const mas = ps.length > tope ? `<button class="boton mas" data-col="${i}" aria-expanded="${abiertas.has(i)}">${abiertas.has(i) ? 'Ver menos' : `Ver ${ps.length - tope} más`}</button>` : '';
+    return `<section class="tramo t${i}" aria-labelledby="tramo${i}"><h2 id="tramo${i}" tabindex="-1">${t} <span>${ps.length}</span></h2><div class="riel"></div>${!ps.length ? '<p class="suave">Ningún proyecto.</p>' : quieto
+      ? `<div class="quietos"><ul>${ver.map(p => `<li><button class="abre-p" data-id="${esc(p.id)}">${lam(p)}<span><span class="nombre">${esc(p.nombre)}</span><span class="suave">Última vez ${esc(hace(p.actividad))}</span></span></button><div class="dos">${seguir(p, 'Retomar')}<button class="boton" data-terminar="${esc(p.id)}" aria-label="Terminar: ${esc(p.nombre)}">Terminar</button></div></li>`).join('')}</ul>${mas}<p class="suave">Los terminados salen de esta línea y quedan en Proyectos.</p></div>`
+      : ver.map(p => `<article class="tarjeta"><button class="abre-p" data-id="${esc(p.id)}">${lam(p)}<span class="nombre">${esc(p.nombre)}</span></button><p class="que">${paso(p)}</p>${sinCommit(p) ? `<p class="aviso-c">${sinCommit(p)}</p>` : ''}<div class="dos"><span class="suave">${may(hace(p.actividad))}</span>${seguir(p, 'Seguir')}</div></article>`).join('') + mas}</section>`;
+  }).join('')}</div>`;
+}
+
 function verPortada() {
   const rec = [...T.proyectos].filter(p => !p.vacia).sort((a, b) => b.actividad - a.actividad);
+  $('#portada').dataset.vista = vista;
+  $('#portada').innerHTML = VISTAS[vista](rec);
+}
+async function cambiarVista(v) {
+  vista = v; try { localStorage.setItem('devteca.vista', v); } catch {}
+  if (!T || busca) return;
+  scrollTo({ top: 0, behavior: 'instant' });
+  await transicion(() => { verPortada(); mirar(); });
+}
+function verGrupos(rec) {
   const mes = rec.filter(p => Date.now() - p.actividad <= 30 * DIA).length, cam = rec.filter(p => p.sinGuardar > 0).length;
-  $('#portada').innerHTML = `<h1>Lo último en lo que trabajaste</h1><p class="resumen">${plural(mes, 'proyecto tuvo', 'proyectos tuvieron')} actividad en los últimos 30 días. ${cam ? `${plural(cam, 'tiene', 'tienen')} cambios sin commit.` : 'No hay cambios sin commit.'}</p><div class="escena">${rec.slice(0, 3).map(toma).join('')}</div>`;
+  return `<h1>Lo último en lo que trabajaste</h1><p class="resumen">${plural(mes, 'proyecto tuvo', 'proyectos tuvieron')} actividad en los últimos 30 días. ${cam ? `${plural(cam, 'tiene', 'tienen')} cambios sin commit.` : 'No hay cambios sin commit.'}</p><div class="escena">${rec.slice(0, 3).map(toma).join('')}</div>`;
 }
 function verAuto() {
   const a = T.auto, k = Intl.NumberFormat('es-AR');
@@ -126,7 +184,7 @@ async function mostrarFicha(id, boton) {
 }
 async function cerrarFicha() {
   const f = $('#ficha'); if (!f.open) return;
-  const b = [...document.querySelectorAll('main [data-id]')].filter(x => x.dataset.id === origen && x.matches('.figu,.plugin,.toma'))
+  const b = [...document.querySelectorAll('main [data-id]')].filter(x => x.dataset.id === origen && x.matches('.figu,.plugin,.toma,.abre-p'))
     .find(x => { const r = x.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight; });
   const l = b?.matches('.toma') ? b : b?.querySelector('.lamina');
   nombrar(f, 'ficha'); if (l) nombrar(f.querySelector('.lamina'), 'lamina');
@@ -183,7 +241,7 @@ document.addEventListener('paste', e => {
   if (i && f.open && f.dataset.id.startsWith('proyecto:')) { e.preventDefault(); subirFoto(f.dataset.id, i); }
 });
 function resumen(p) {
-  const r = p.resumen, c = p.chats[0], nuevo = c && (!r || c.ultima > r.hasta) && (c.nota || c.espera);
+  const r = p.resumen, c = p.chats[0], nuevo = chatNuevo(p);
   let h = '';
   if (r) h += `<h4>Lo que trabajamos</h4><ul>${r.hecho.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h4>En qué quedamos</h4><p>${esc(r.quedamos)}</p><h4>Lo que sigue</h4><p>${esc(r.sigue)}</p>`;
   else if (p.commits.length) h += `<h4>Últimos cambios guardados en Git</h4><ul>${p.commits.map(x => `<li>${esc(x.mensaje)} <span class="suave">(${hace(x.fecha)})</span></li>`).join('')}</ul>`;
@@ -200,7 +258,7 @@ function abrir(id) {
   let h;
   if (p) {
     h = cab(colorG(p.grupo), p.dibujo) + `<p>${esc(p.que)}</p><div id="foto">${fotoDe(p)}</div>
-    <div class="acciones">${T.appClaude ? `<button class="boton fuerte" data-chat="${esc(p.chats[0]?.id || '')}">${p.chats.length ? 'Seguir en Claude' : 'Empezar chat en Claude'}</button>` : `<button class="boton fuerte" data-copiar="${esc(`cd "${p.ruta}"\nclaude${p.claude ? ' --continue' : ''}`)}">Copiar comando de Claude</button>`}<button class="boton" data-abrir="vscode">Abrir en VS Code</button><button class="boton" data-abrir="carpeta">Abrir carpeta</button><button class="boton" data-fav aria-pressed="${!!d.favorito}">${d.favorito ? 'Quitar favorito' : 'Marcar favorito'}</button></div>
+    <div class="acciones">${T.appClaude ? `<button class="boton fuerte" data-chat="${esc(p.chats[0]?.id || '')}">${p.chats.length ? 'Seguir en Claude' : 'Empezar chat en Claude'}</button>` : `<button class="boton fuerte" data-copiar="${esc(comando(p))}">Copiar comando de Claude</button>`}<button class="boton" data-abrir="vscode">Abrir en VS Code</button><button class="boton" data-abrir="carpeta">Abrir carpeta</button><button class="boton" data-fav aria-pressed="${!!d.favorito}">${d.favorito ? 'Quitar favorito' : 'Marcar favorito'}</button></div>
     <label class="campo">Estado<select data-estado>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${k === (d.estado || '') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <dl><dt>Carpeta</dt><dd>${esc(p.ruta)}</dd>${p.tech.length ? `<dt>Hecho con</dt><dd>${esc(p.tech.join(', '))}</dd>` : ''}
     <dt>Última actividad</dt><dd>${fecha(p.actividad)}</dd>
@@ -228,7 +286,10 @@ async function guardar(id, cambio, msg) {
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (e.target === $('#ficha')) return cerrarFicha(); if (!b) return;
-  const id = $('#ficha').dataset.id, q = b.dataset;
+  const q = b.dataset, id = q.de || $('#ficha').dataset.id;
+  if (q.col) { const i = +q.col; abiertas.has(i) ? abiertas.delete(i) : abiertas.add(i); verPortada(); mirar(); $(`[data-col="${i}"]`)?.focus({ preventScroll: true }); return; }
+  if ('quietos' in q) { $('#filtro').value = 'quietos'; verProyectos(); mirar(); $('#proyectos').scrollIntoView(); $('#filtro').focus({ preventScroll: true }); return; }
+  if (q.terminar) { const n = T.proyectos.find(x => x.id === q.terminar)?.nombre; if (await guardar(q.terminar, { estado: 'terminado' }, `«${n}» quedó como terminado. Se cambia desde su ficha.`)) ($('[data-terminar]') || $('#tramo3'))?.focus({ preventScroll: true }); return; }
   if ('quitar' in q) { if (await mandar('/api/foto', { id, quitar: true })) await releer(id, 'Foto quitada'); return; }
   if (b.id === 'auto') return cambiarAuto(b.getAttribute('aria-checked') !== 'true');
   if (q.auto) return cambiarAuto(q.auto === 'si');
@@ -250,6 +311,7 @@ document.addEventListener('change', e => {
   if (e.target.matches('[data-subir]')) { if (e.target.files[0]) subirFoto(id, e.target.files[0]); }
   else if (e.target.matches('[data-estado]')) guardar(id, { estado: e.target.value }, 'Estado guardado');
   else if (e.target.matches('#filtro,#orden')) reordenar();
+  else if (e.target.name === 'vista') cambiarVista(e.target.value);
 });
 // Las notas se guardan solas al dejar de escribir y también al cerrar la ficha.
 let reloj;
@@ -299,4 +361,12 @@ async function cargar() {
   } catch (e) { a.hidden = false; a.textContent = 'No pude leer tus carpetas: ' + (e instanceof TypeError ? 'el panel está cerrado. Abrilo con el acceso directo «Devteca».' : e.message); }
   b.disabled = false; b.textContent = 'Actualizar';
 }
+// El menú de vistas se abre debajo de su botón.
+$('#vistas').addEventListener('beforetoggle', e => {
+  if (e.newState !== 'open') return;
+  const r = $('#vista').getBoundingClientRect(), W = document.documentElement.clientWidth, ancho = Math.min(360, W - 32);
+  e.target.style.top = r.bottom + 8 + 'px'; e.target.style.left = Math.max(16, Math.min(r.right, W - 16) - ancho) + 'px';
+  $(`[name=vista][value=${vista}]`).checked = true;
+});
+$('#vistas').addEventListener('toggle', e => { if (e.newState === 'open') $('[name=vista]:checked').focus(); });
 cargar();
